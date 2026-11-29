@@ -455,6 +455,7 @@ export const tetris = (() => {
     let addHighScoreDiv: HTMLDivElement;
     let inputUserName: HTMLInputElement;
     let helpDiv: HTMLDivElement;
+    let copyrightDiv: HTMLDivElement;
 
     // --- state
     const version = APP_VERSION;
@@ -798,6 +799,7 @@ export const tetris = (() => {
             gameOverDiv.textContent = _T("INFO_GAME_OVER");
             gameOverDiv.style.visibility = "visible";
             newGameButton.style.visibility = "visible";
+            copyrightDiv.style.visibility = "visible";
             state = StateEnums.GAMEOVER;
             utils.fetchHighScores()
                 .then(h => {
@@ -854,8 +856,9 @@ export const tetris = (() => {
     };
 
     const renderCopyright = (parent: HTMLElement) => {
-        const div = controls.createDiv(parent, "copyright");
-        div.textContent = `${_T("HEADER_TETRIS")} ${version}. ${_T("TEXT_COPYRIGHT_YEAR")} ${_T("COPYRIGHT")}.`;
+        copyrightDiv = controls.createDiv(parent, "copyright");
+        copyrightDiv.textContent = `Tetris Classic ${version}. ${_T("TEXT_COPYRIGHT_YEAR")} ${_T("COPYRIGHT")}.`;
+        copyrightDiv.style.visibility = state === StateEnums.GAMEOVER ? "visible" : "hidden";
     };
 
     const renderHighScoreEntries = () => {
