@@ -8,7 +8,7 @@ Choose **New game** to start. Use the left and right arrow keys to move, and the
 
 Press `p` to pause, `h` to open help, or `l` to increase the level. The help button opens the server-provided instructions. High scores are loaded from `/api/tetris/highscore`; enter a name and press Enter after a qualifying game.
 
-The game uses the portal's saved language and, when available, session to load slideshow backgrounds. If PIN or second-factor authentication is pending, it uses public backgrounds without redirecting to login.
+The game uses the portal's saved language for localization and does not download slideshow or background images.
 
 ## Development
 

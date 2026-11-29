@@ -1,6 +1,6 @@
 import "./Game.css";
 import { controls } from "./Controls";
-import { utils, _T, type Picture, type HighScoreEntry } from "./Platform";
+import { utils, _T, type HighScoreEntry } from "./Platform";
 import arrowLeft from "./assets/arrow-left-3.png";
 import arrowRight from "./assets/arrow-right-3.png";
 import arrowUp from "./assets/arrow-up-3.png";
@@ -487,31 +487,14 @@ export const tetris = (() => {
 
     let colorMap: Record<number, BlockColors>;
 
-    let backgroundPictures: Picture[];
     let highScores: HighScoreEntry[];
 
     let lastActionTime: number | undefined;
     let lastActionElapsed: number;
 
-    // --- background
-
-    const setBackgroundPicture = () => {
-        if (backgroundPictures && level < backgroundPictures.length) {
-            const pic = backgroundPictures[level];
-            const wrapBody = document.getElementById("wrap-body-id")!;
-            wrapBody.style.setProperty("--bgimg", `url('${pic.url}')`);
-        }
-    };
-
-    const initBackgroundPictures = (pictures: Picture[]) => {
-        backgroundPictures = pictures;
-        utils.shuffle_array(backgroundPictures);
-    };
-
     const increaseLevel = () => {
         level += 1;
         levelDiv.textContent = _T("INFO_LEVEL_1", level);
-        setBackgroundPicture();
     };
 
     // --- drawing canvas
@@ -1120,8 +1103,6 @@ export const tetris = (() => {
         renderTetris(all);
         renderCopyright(all);
 
-        setBackgroundPicture();
-
         if (startState === StateEnums.GAMEOVER) {
             showStartScreen();
         }
@@ -1205,7 +1186,7 @@ export const tetris = (() => {
         });
     };
 
-    const init = (pictures: Picture[]) => {
+    const init = () => {
         if (utils.is_mobile()) {
             pixelPerField = 18;
             borderWidth = 2;
@@ -1214,7 +1195,6 @@ export const tetris = (() => {
             pixelPerField = 24;
             borderWidth = 3;
         }
-        initBackgroundPictures(pictures);
         initKeyDownEvent();
         renderInit();
     };

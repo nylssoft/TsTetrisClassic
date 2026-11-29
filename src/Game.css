@@ -1,7 +1,3 @@
-:root {
-    --bgimg: url('./assets/gpe-tetris.png');
-}
-
 * {
     user-select: none; /* supported by Chrome and Opera */
     -webkit-user-select: none; /* Safari */
@@ -31,18 +27,6 @@ a {
     position: relative;
     height: 90vh;
     width: 100%;
-}
-
-.wrap-body::before {
-    content: "";
-    background-image: var(--bgimg);
-    background-size: cover;
-    position: absolute;
-    top: 0px;
-    right: 0px;
-    bottom: 0px;
-    left: 0px;
-    opacity: 0.2;
 }
 
 .playground {

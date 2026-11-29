@@ -1,4 +1,3 @@
-export type Picture = { url: string };
 export type HighScoreEntry = { name: string; score: number; lines: number; level: number; created: string };
 
 let locale: string;
@@ -44,74 +43,14 @@ function number(value: unknown): number {
     return value;
 }
 
-class HttpError extends Error {
-    constructor(readonly status: number, message: string) {
-        super(message);
-    }
-}
-
 async function fetchJson(url: string, init?: RequestInit): Promise<unknown> {
     const response = await fetch(url, init);
-    if (!response.ok) throw new HttpError(response.status, `${url}: ${response.status} ${response.statusText}`);
+    if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
     return response.json();
-}
-
-function getAuthenticationToken(): string | undefined {
-    if (readStorage("sessionStorage", "pin-required") === "true") return undefined;
-    const stored = readStorage("sessionStorage", "pwdman-state");
-    if (!stored) return undefined;
-    const state = record(JSON.parse(stored));
-    if (!state.requiresPin && !state.requiresPass2 && typeof state.token === "string" && state.token.length > 0) {
-        return state.token;
-    }
-    return undefined;
-}
-
-async function authenticateLongLivedToken(): Promise<void> {
-    if (getAuthenticationToken() || readStorage("sessionStorage", "pin-required") === "true") return;
-    const pending = readStorage("sessionStorage", "pwdman-state");
-    if (pending) {
-        const state = record(JSON.parse(pending));
-        if (state.requiresPin || state.requiresPass2) return;
-    }
-    const token = readStorage("localStorage", "pwdman-lltoken");
-    if (!token) return;
-    const clientInfo = readStorage("localStorage", "clientinfo");
-    const uuid = clientInfo ? text(record(JSON.parse(clientInfo)).uuid) : "";
-    let result: Record<string, unknown>;
-    try {
-        result = record(await fetchJson("/api/pwdman/auth/lltoken", { headers: { token, uuid } }));
-    } catch (error) {
-        console.error("Long-lived token authentication failed:", error);
-        writeStorage("localStorage", "pwdman-lltoken", null);
-        return;
-    }
-    if (result.requiresPin || result.requiresPass2) return;
-    writeStorage("sessionStorage", "pwdman-state", JSON.stringify({
-        token: result.token,
-        userName: result.username,
-        requiresPass2: result.requiresPass2,
-    }));
-    writeStorage("localStorage", "pwdman-lltoken", result.longLivedToken === null ? null : text(result.longLivedToken));
-}
-
-async function fetchAuthenticated(url: string, token?: string): Promise<unknown> {
-    try {
-        return await fetchJson(url, token ? { headers: { token } } : undefined);
-    } catch (error) {
-        if (!(error instanceof HttpError) || error.status !== 401 || !token) throw error;
-        writeStorage("sessionStorage", "pwdman-state", null);
-        await authenticateLongLivedToken();
-        const replacement = getAuthenticationToken();
-        if (replacement === token) throw error;
-        return fetchJson(url, replacement ? { headers: { token: replacement } } : undefined);
-    }
 }
 
 export const utils = {
     fetchJson,
-    get_authentication_token: getAuthenticationToken,
-    auth_lltoken: authenticateLongLivedToken,
 
     get_locale(): string {
         if (!locale) {
@@ -127,12 +66,6 @@ export const utils = {
         translations = new Map(Object.entries(entries).map(([key, value]) => [key, text(value)]));
         writeStorage("sessionStorage", "locale", language);
         writeStorage("localStorage", "locale", language);
-    },
-
-    async fetchPictures(): Promise<Picture[]> {
-        const model = record(await fetchAuthenticated("/api/pwdman/slideshow", getAuthenticationToken()));
-        if (!Array.isArray(model.pictures)) throw new Error("Invalid slideshow response: expected pictures.");
-        return model.pictures.map(value => ({ url: text(record(value).url) }));
     },
 
     async fetchHighScores(): Promise<HighScoreEntry[]> {
@@ -156,15 +89,6 @@ export const utils = {
 
     is_mobile(): boolean {
         return window.matchMedia("(max-width: 480px)").matches;
-    },
-
-    shuffle_array<T>(values: T[]): void {
-        let current = values.length;
-        while (current !== 0) {
-            const random = Math.floor(Math.random() * current);
-            current--;
-            [values[current], values[random]] = [values[random], values[current]];
-        }
     },
 
     format_date_string(date: string): string {
