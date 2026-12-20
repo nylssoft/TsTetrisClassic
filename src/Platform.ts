@@ -54,7 +54,8 @@ export const utils = {
 
     get_locale(): string {
         if (!locale) {
-            locale = readStorage("localStorage", "locale") || readStorage("sessionStorage", "locale") || navigator.language;
+            locale = readStorage("sessionStorage", "portal-display-locale") || readStorage("localStorage", "locale") ||
+                readStorage("sessionStorage", "locale") || navigator.language;
         }
         return locale;
     },
@@ -66,6 +67,7 @@ export const utils = {
         translations = new Map(Object.entries(entries).map(([key, value]) => [key, text(value)]));
         writeStorage("sessionStorage", "locale", language);
         writeStorage("localStorage", "locale", language);
+        document.documentElement.lang = language;
     },
 
     async fetchHighScores(): Promise<HighScoreEntry[]> {
@@ -81,10 +83,6 @@ export const utils = {
                 created: text(entry.created),
             };
         });
-    },
-
-    async fetchHelp(url: string): Promise<string> {
-        return text(await fetchJson(url));
     },
 
     is_mobile(): boolean {

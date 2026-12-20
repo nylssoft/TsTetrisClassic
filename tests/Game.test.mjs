@@ -4,10 +4,14 @@ import { createServer } from "vite";
 
 let server;
 let rules;
+let help;
+let platform;
 
 before(async () => {
     server = await createServer({ server: { middlewareMode: true }, appType: "custom" });
     rules = await server.ssrLoadModule("/Game.ts");
+    help = await server.ssrLoadModule("/Help.ts");
+    platform = await server.ssrLoadModule("/Platform.ts");
 });
 
 after(async () => {
@@ -68,4 +72,47 @@ test("Classic line clearing empties full rows and drops them one animation step 
     assert.equal(playground.getColor(2, 19), ColorEnums.GREEN);
     assert.equal(playground.hasDropRows(), false);
     assert.equal(playground.dropOneRow(), false);
+});
+
+test("help follows German locale variants and falls back to English", () => {
+    assert.match(help.getHelpText("de-DE"), /Spielziel und Punkte/);
+    assert.match(help.getHelpText("DE-at"), /Touchsteuerung/);
+    assert.match(help.getHelpText("en-US"), /Goal and scoring/);
+    assert.equal(help.getHelpText("fr-FR"), help.getHelpText("en-US"));
+});
+
+test("portal display language takes precedence and sets the document language", async () => {
+    const saved = new Map(["window", "document", "navigator", "fetch"].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    const storage = values => ({
+        getItem: key => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, value),
+    });
+    const session = new Map([["portal-display-locale", "de-DE"], ["locale", "fr"]]);
+    const local = new Map([["locale", "en"]]);
+    const urls = [];
+    try {
+        Object.defineProperty(globalThis, "window", { configurable: true, value: {
+            sessionStorage: storage(session),
+            localStorage: storage(local),
+            location: { origin: "http://localhost" },
+        } });
+        Object.defineProperty(globalThis, "document", { configurable: true, value: { documentElement: { lang: "" } } });
+        Object.defineProperty(globalThis, "navigator", { configurable: true, value: { language: "es" } });
+        Object.defineProperty(globalThis, "fetch", { configurable: true, value: async url => {
+            urls.push(url);
+            return { ok: true, json: async () => urls.length === 1 ? "/locale/de.json" : { HELLO: "Hallo" } };
+        } });
+        await platform.utils.set_locale();
+        assert.equal(platform.utils.get_locale(), "de-DE");
+        assert.equal(urls[0], "/api/pwdman/locale/url/de-DE");
+        assert.equal(document.documentElement.lang, "de-DE");
+        assert.equal(platform._T("HELLO"), "Hallo");
+        assert.equal(local.get("locale"), "de-DE");
+        assert.equal(session.get("locale"), "de-DE");
+    } finally {
+        for (const [key, descriptor] of saved) {
+            if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+            else delete globalThis[key];
+        }
+    }
 });

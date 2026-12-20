@@ -8,7 +8,7 @@ async function start(): Promise<void> {
         tetris.init();
     } catch (error) {
         console.error("Tetris Classic initialization failed:", error);
-        const message = controls.create(document.body, "p", undefined, `Tetris Classic could not start: ${String(error)}`);
+        const message = controls.create(document.body, "p", "alert alert-danger m-3", `Tetris Classic could not start: ${String(error)}`);
         message.setAttribute("role", "alert");
     }
 }

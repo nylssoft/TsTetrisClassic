@@ -5,6 +5,12 @@ direct and transitive npm dependencies and their reported license metadata are
 recorded in [`package-lock.json`](../package-lock.json). Review upstream licenses
 and notices when redistributing dependencies or build artifacts.
 
+## Client library
+
+| Component | Use | License |
+| --- | --- | --- |
+| [Bootstrap](https://getbootstrap.com/) | Client interface styling | [MIT License](https://github.com/twbs/bootstrap/blob/main/LICENSE) |
+
 ## Build tools
 
 | Component | Use | License |
