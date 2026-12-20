@@ -1,6 +1,6 @@
 {
   "name": "tstetrisclassic",
-  "version": "2.0.13",
+  "version": "2.0.14",
   "description": "A TypeScript Tetris Classic game",
   "private": true,
   "scripts": {
@@ -12,6 +12,9 @@
   "keywords": [],
   "author": "Niels Stockfleth",
   "license": "GPL-3.0-only",
+  "dependencies": {
+    "bootstrap": "^5.3.7"
+  },
   "devDependencies": {
     "typescript": "^7.0.2",
     "vite": "^7.0.6"

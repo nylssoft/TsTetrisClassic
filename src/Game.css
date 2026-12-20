@@ -1,77 +1,26 @@
 * {
-    user-select: none; /* supported by Chrome and Opera */
-    -webkit-user-select: none; /* Safari */
-    -moz-user-select: none; /* Firefox */
-    -ms-user-select: none; /* Internet Explorer/Edge */
+    user-select: none;
+    -webkit-user-select: none;
 }
 
-body {
-    margin: 0pt;
-    border: none;
-    background-color: black;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
-    color: white;
-}
-
-input {
-    font-size: 18pt;
-    margin: 0pt;
-}
-
-a {
-    color: lightgreen;
+input,
+dialog {
+    user-select: text;
+    -webkit-user-select: text;
 }
 
 .wrap-body {
     position: relative;
+    min-height: 620px;
     height: 90vh;
-    width: 100%;
 }
 
 .playground {
     position: absolute;
     left: 100px;
     top: 50px;
-    background-color: black;
-}
-
-.help-div {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    background-color: black;
-    opacity: 0.8;
-    z-index: 10;
-}
-
-.help-content {
-    position: absolute;
-    left: 200px;
-    top: 20px;
-}
-
-.help-item {
-    display: block;
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14pt;
-}
-
-.help-continue {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 11pt;
-    background-color: black;
-    color: lightgreen;
-    border: 2px solid lightgreen;
-    padding: 10pt;
-    margin-top: 10pt;
-}
-
-.invisible-div {
-    display: block;
+    background: #000;
+    touch-action: none;
 }
 
 .help-button {
@@ -79,159 +28,107 @@ a {
     left: 600px;
     top: 310px;
     z-index: 1;
+    cursor: pointer;
+}
+
+.highscores,
+.addhighscore {
+    position: absolute;
+    left: 420px;
+    top: 350px;
+    width: 198px;
+    height: 230px;
 }
 
 .highscores {
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14pt;
-    background-color: black;
-    position: absolute;
-    left: 420px;
-    top: 350px;
-    width: 198px;
-    height: 230px;
-    padding-left: 10px;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
 }
 
 .addhighscore {
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
-    background-color: black;
-    position: absolute;
-    left: 420px;
-    top: 350px;
-    width: 198px;
-    height: 230px;
-    padding-left: 10px;
     z-index: 3;
 }
 
 .info {
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
-    background-color: black;
     position: absolute;
     left: 420px;
     top: 50px;
     width: 198px;
     height: 290px;
     padding-left: 10px;
+    font-size: 1rem;
+    line-height: normal;
+}
+
+.arrow-left,
+.arrow-right,
+.arrow-up,
+.arrow-down {
+    position: absolute;
 }
 
 .arrow-left {
-    position: absolute;
     left: 516px;
     top: 215px;
-    border: 2px solid green;
 }
 
 .arrow-right {
-    position: absolute;
     left: 573px;
     top: 215px;
-    border: 2px solid green;
 }
 
 .arrow-up {
-    position: absolute;
     left: 545px;
     top: 170px;
-    border: 2px solid green;
 }
 
 .arrow-down {
-    position: absolute;
     left: 545px;
     top: 260px;
-    border: 2px solid green;
 }
 
 .gameover {
     position: absolute;
     left: 160px;
     top: 230px;
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
     z-index: 1;
-    background-color: black;
-    padding: 10pt;
+    font-size: 1.5rem;
 }
 
 .newgame {
-    position: absolute;
-    left: 425px;
-    top: 290px;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 11pt;
+    position: relative;
+    display: block;
+    width: max-content;
+    margin-top: 24px;
     z-index: 1;
-    background-color: black;
-    color: lightgreen;
-    border: 2px solid lightgreen;
-    padding: 10pt;
 }
 
-.copyright {
+.game-version {
     position: absolute;
     left: 100px;
     top: 580px;
-    font-size: 8pt;
-    font-family: Arial, Helvetica, sans-serif;
-    color: lightgreen;
-}
-
-.button {
-    background-color: blue;
-    border: 2px solid #008CBA;
-    color: white;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    transition-duration: 0.4s;
-    cursor: pointer;
-    font-size: 18pt;
-    margin-top: 5pt;
-    margin-right: 10pt;
-    padding: 5pt;
-}
-
-.button:hover {
-    background-color: #008CBA;
-    color: darkblue;
 }
 
 @media (max-width: 480px) {
-
-    .button {
-        font-size: 11pt;
-    }
-
-    body {
-        font-size: 11pt;
+    .wrap-body {
+        min-height: 500px;
     }
 
     .playground {
         left: 10px;
     }
 
-    .highscores {
-        left: 30px;
-        top: 120px;
-        width: 190px;
-        height: 230px;
-        padding-left: 0px;
-        z-index: 1;
-    }
-
+    .highscores,
     .addhighscore {
         left: 30px;
         top: 120px;
         width: 190px;
-        height: 230px;
-        padding-left: 0px;
+    }
+
+    .highscores {
+        z-index: 1;
     }
 
     .info {
@@ -239,12 +136,7 @@ a {
         top: 50px;
         width: 100px;
         height: 160px;
-        padding-left: 10px;
-        font-size: 11pt;
-    }
-
-    .help-content {
-        left: 30px;
+        font-size: 0.917rem;
     }
 
     .help-button {
@@ -252,60 +144,39 @@ a {
         top: 180px;
     }
 
-    .arrow-div {
-        background-color: black;
-        position: absolute;
-        left: 240px;
-        top: 215px;
-        width: 110px;
-        height: 130px;
-        z-index: -2;
-    }
-
     .arrow-left {
         left: 250px;
         top: 265px;
-        border: 2px solid green;
     }
 
     .arrow-right {
         left: 307px;
         top: 265px;
-        border: 2px solid green;
     }
 
     .arrow-up {
         left: 278px;
         top: 220px;
-        border: 2px solid green;
     }
 
     .arrow-down {
         left: 278px;
         top: 310px;
-        border: 2px solid green;
     }
 
     .gameover {
         left: 30px;
         top: 70px;
-        padding: 5pt;
     }
 
     .newgame {
-        left: 240px;
-        top: 360px;
-        padding: 10pt;
+        margin-top: 116px;
+        margin-left: -10px;
+        max-width: calc(100vw - 240px);
     }
 
-    .copyright {
+    .game-version {
         left: 10px;
         top: 460px;
-        font-size: 6pt;
     }
-
-    .username-input {
-        width: 100pt;
-    }
-
 }

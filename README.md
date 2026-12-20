@@ -1,12 +1,12 @@
 # TsTetrisClassic
 
-TsTetrisClassic is a browser-based Tetris game built with TypeScript and Vite. It ports the original JavaScript implementation from [MynaAPIServer](https://github.com/nylssoft/MynaAPIServer), preserving its Classic gameplay, keyboard and touch controls, scoring, levels, and high-score table.
+TsTetrisClassic is a browser-based Tetris game built with TypeScript, Bootstrap, and Vite. It ports the original JavaScript implementation from [MynaAPIServer](https://github.com/nylssoft/MynaAPIServer), preserving its Classic gameplay, keyboard and touch controls, scoring, levels, and high-score table.
 
 ## Playing
 
 Choose **New game** to start. Use the left and right arrow keys to move, and the up arrow or `a` to rotate. The down arrow or space starts a fast drop; a different arrow key interrupts it. On touch devices, use the arrow controls or tap a piece to rotate and swipe down to drop.
 
-Press `p` to pause, `h` to open help, or `l` to increase the level. The help button opens the server-provided instructions. High scores are loaded from `/api/tetris/highscore`; enter a name and press Enter after a qualifying game.
+Press `p` to pause, `h` to open help, or `l` to increase the level. The help button opens the built-in English or German instructions. High scores are loaded from `/api/tetris/highscore`; enter a name and press Enter after a qualifying game.
 
 The game uses the portal's saved language for localization and does not download slideshow or background images.
 
@@ -18,7 +18,7 @@ Run `npm run typecheck` to type-check the source and `npm run build` to generate
 
 Run `npm test` for focused regression checks of Classic spawning, collision, rotation, and line clearing.
 
-Deploy the contents of `dist` under a same-origin path on stockfleth.eu. Keep `/api/tetris/highscore`, the `/api/pwdman` localization, slideshow, authentication and help endpoints, `/locale`, and server-hosted images available.
+Deploy the contents of `dist` under a same-origin path on stockfleth.eu. Keep `/api/tetris/highscore`, the `/api/pwdman` localization endpoints, and `/locale` available.
 
 The **Build TsTetrisClassic** GitHub Actions workflow can be run manually to build the application and download the `dist` artifact.
 

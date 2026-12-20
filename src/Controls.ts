@@ -11,7 +11,7 @@ export const controls = {
         return this.create(parent, "div", className);
     },
 
-    createButton(parent: HTMLElement, text: string, action: () => void, value?: string, className = "button"): HTMLButtonElement {
+    createButton(parent: HTMLElement, text: string, action: () => void, value?: string, className = "btn btn-primary my-1 me-2"): HTMLButtonElement {
         const button = this.create(parent, "button", className, text);
         button.type = "button";
         button.title = text;
@@ -20,7 +20,7 @@ export const controls = {
         return button;
     },
 
-    createImg(parent: HTMLElement, className: string, width: number, height: number, src: string, title: string): HTMLImageElement {
+    createImg(parent: HTMLElement, className: string | undefined, width: number, height: number, src: string, title: string): HTMLImageElement {
         const image = this.create(parent, "img", className);
         image.width = width;
         image.height = height;
