@@ -9,6 +9,12 @@ dialog {
     -webkit-user-select: text;
 }
 
+.gamepad-setup-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .wrap-body {
     position: relative;
     min-height: 620px;

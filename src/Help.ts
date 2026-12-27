@@ -13,6 +13,8 @@ const help = {
 </ul>
 <h3>Touch controls</h3>
 <p>Use the on-screen arrows, or tap near the piece to rotate it and swipe down on it to drop. Tap to either side of the piece to move it.</p>
+<h3>Gamepad controls</h3>
+<p>Use the D-pad or left stick to move. A / Cross or up rotates once per press and starts the first game. Down starts fast drop; another direction or rotation stops it. Start / Options pauses. Press a controller button to make it visible, then configure it below if needed. Release and use each selected control again to confirm it. Mappings are saved in this browser.</p>
 <p>For more information, see <a href="https://en.wikipedia.org/wiki/Tetris" target="_blank" rel="noopener noreferrer">Tetris on Wikipedia</a>.</p>`,
     de: `<h3>Spielziel und Punkte</h3>
 <p>Ordne die fallenden Steine so an, dass waagerechte Reihen voll werden. Das Spiel endet, wenn kein neuer Stein mehr auf das Spielfeld passt.</p>
@@ -28,6 +30,8 @@ const help = {
 </ul>
 <h3>Touchsteuerung</h3>
 <p>Verwende die Pfeile auf dem Bildschirm. Alternativ tippe nahe am Stein, um ihn zu drehen, oder wische auf ihm nach unten, um ihn fallen zu lassen. Tippe seitlich vom Stein, um ihn zu bewegen.</p>
+<h3>Gamepad-Steuerung</h3>
+<p>Bewege mit Steuerkreuz oder linkem Stick. A / Kreuz oder Oben dreht einmal pro Betätigung und startet das erste Spiel. Unten startet schnelles Fallen; eine andere Richtung oder Drehung stoppt es. Start / Options pausiert. Drücke eine Controller-Taste, damit er erkannt wird, und konfiguriere ihn bei Bedarf unten. Lass jedes gewählte Bedienelement los und betätige es zur Bestätigung erneut. Die Belegung wird in diesem Browser gespeichert.</p>
 <p>Weitere Informationen: <a href="https://de.wikipedia.org/wiki/Tetris" target="_blank" rel="noopener noreferrer">Tetris auf Wikipedia</a>.</p>`,
 };
 

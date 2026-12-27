@@ -8,6 +8,8 @@ Choose **New game** to start. Use the left and right arrow keys to move, and the
 
 Press `p` to pause, `h` to open help, or `l` to increase the level. The help button opens the built-in English or German instructions. High scores are loaded from `/api/tetris/highscore`; enter a name and press Enter after a qualifying game.
 
+Standard gamepads use the D-pad or left stick for movement, A / Cross or up to rotate once per press and start the first game, down for fast drop, and Start / Options to pause. Fast drop continues until another direction or rotation is pressed. Press a controller button to make it visible to the browser. Open Help to configure a standard or nonstandard controller; release and repeat each selected control to confirm it. Custom mappings are stored per device in this browser and can be removed in Help. Starting another game and entering high scores still use the on-screen or keyboard controls.
+
 The game uses the portal's saved language for localization and does not download slideshow or background images.
 
 ## Development

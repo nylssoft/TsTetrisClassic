@@ -3,6 +3,8 @@ import "./Game.css";
 import { controls } from "./Controls";
 import { utils, _T, type HighScoreEntry } from "./Platform";
 import { getHelpText } from "./Help";
+import { GamepadControls, GamepadReader, parseGamepadMappings, type GamepadAction, type GamepadMapping } from "./Gamepad";
+import { GamepadSetup } from "./GamepadSetup";
 import arrowLeft from "./assets/arrow-left-3.png";
 import arrowRight from "./assets/arrow-right-3.png";
 import arrowUp from "./assets/arrow-up-3.png";
@@ -457,6 +459,12 @@ export const tetris = (() => {
     let addHighScoreDiv: HTMLDivElement;
     let inputUserName: HTMLInputElement;
     let helpDiv: HTMLDialogElement | undefined;
+    let gamepadSetup: GamepadSetup | undefined;
+    let gamepadControls: GamepadControls;
+    let gamepadMappings = new Map<string, GamepadMapping>();
+    let gamepadKey: string | undefined;
+    let lastGamepadDirection: "left" | "right" = "left";
+    let hasStarted = false;
     let pausedBeforeHelp: boolean;
     let versionDiv: HTMLDivElement;
 
@@ -495,6 +503,83 @@ export const tetris = (() => {
 
     let lastActionTime: number | undefined;
     let lastActionElapsed: number;
+
+    const gamepadStorageKey = "tetris-classic-gamepad-mappings";
+    const gamepadReader = new GamepadReader(
+        () => Array.from(navigator.getGamepads?.() ?? []),
+        error => console.warn("Unable to read gamepads", error),
+    );
+
+    const saveGamepadMapping = (id: string, mapping: GamepadMapping | undefined): boolean => {
+        const updated = new Map(gamepadMappings);
+        if (mapping) updated.set(id, mapping);
+        else updated.delete(id);
+        try {
+            localStorage.setItem(gamepadStorageKey, JSON.stringify([...updated]));
+        } catch (error) {
+            console.error("Unable to save gamepad mapping", error);
+            return false;
+        }
+        gamepadControls.setMapping(id, mapping);
+        return true;
+    };
+
+    const setGamepadKey = (key: string) => {
+        gamepadKey = key;
+        keyPressed = key;
+        canvasArrowUp = key === "ArrowUp";
+        keyPressedMax = 100;
+        keyPressedCount = keyPressedMax;
+    };
+
+    const clearGamepadKey = () => {
+        if (gamepadKey && keyPressed === gamepadKey) {
+            keyPressed = undefined;
+            if (gamepadKey === "ArrowUp") canvasArrowUp = undefined;
+        }
+        gamepadKey = undefined;
+    };
+
+    const suspendGamepad = () => {
+        gamepadControls.suspend();
+        clearGamepadKey();
+    };
+
+    const onGamepadChange = (action: GamepadAction, pressed: boolean) => {
+        if (!pressed) {
+            const key = action === "left" ? "ArrowLeft" : action === "right" ? "ArrowRight" : undefined;
+            if (key && gamepadKey === key) {
+                if (keyPressed === key) keyPressed = undefined;
+                gamepadKey = undefined;
+            }
+            return;
+        }
+        if (action === "pause") {
+            if (state !== StateEnums.GAMEOVER) {
+                isPaused = !isPaused;
+                suspendGamepad();
+            }
+            return;
+        }
+        if (action === "rotate" && !hasStarted && state === StateEnums.GAMEOVER) {
+            render(StateEnums.NEWBLOCK);
+            return;
+        }
+        if (isPaused || (state !== StateEnums.MOVEDOWN && state !== StateEnums.SOFTDROP)) return;
+        if (action === "left" || action === "right") lastGamepadDirection = action;
+        const key = action === "left" ? "ArrowLeft" : action === "right" ? "ArrowRight" :
+            action === "rotate" ? "ArrowUp" : "ArrowDown";
+        setGamepadKey(key);
+    };
+
+    const restoreGamepadMovement = () => {
+        if (isPaused || state !== StateEnums.MOVEDOWN || keyPressed) return;
+        const preferred = lastGamepadDirection;
+        const other = preferred === "left" ? "right" : "left";
+        const direction = gamepadControls.isPressed(preferred) ? preferred :
+            gamepadControls.isPressed(other) ? other : undefined;
+        if (direction) setGamepadKey(direction === "left" ? "ArrowLeft" : "ArrowRight");
+    };
 
     const increaseLevel = () => {
         level += 1;
@@ -634,6 +719,9 @@ export const tetris = (() => {
 
     const draw = () => {
         window.requestAnimationFrame(draw);
+        const gamepads = gamepadReader.poll();
+        const focused = document.hasFocus() && !document.hidden;
+        gamepadSetup?.poll(gamepads, focused);
         const now = performance.now();
         if (lastActionTime == undefined) {
             lastActionTime = now;
@@ -643,6 +731,13 @@ export const tetris = (() => {
         lastActionElapsed += now - lastActionTime;
         lastActionTime = now;
         while (lastActionElapsed > 16.66) {
+            const target = document.activeElement;
+            const editing = target instanceof HTMLElement &&
+                (target.isContentEditable || !!target.closest("input, textarea, select"));
+            const enabled = focused && !isHelpPage && !editing;
+            gamepadControls.poll(gamepads, enabled);
+            if (!enabled) clearGamepadKey();
+            restoreGamepadMovement();
             actionAndDraw();
             lastActionElapsed -= 16.66;
         }
@@ -687,6 +782,7 @@ export const tetris = (() => {
                 state = StateEnums.MOVEDOWN;
                 if (keyPressed != "ArrowLeft" && keyPressed != "ArrowRight") {
                     keyPressed = undefined;
+                    canvasArrowUp = undefined;
                 }
                 moveDownFrameCount = 0;
             }
@@ -834,27 +930,29 @@ export const tetris = (() => {
         img.width = size;
         img.addEventListener("mousedown", e => {
             e.preventDefault();
+            gamepadKey = undefined;
             keyPressed = action;
             keyPressedMax = 100;
             keyPressedCount = keyPressedMax;
         });
         img.addEventListener("mouseup", e => {
             e.preventDefault();
-            keyPressed = undefined;
+            if (!gamepadKey) keyPressed = undefined;
         });
         img.addEventListener("touchstart", e => {
             e.preventDefault();
+            gamepadKey = undefined;
             keyPressed = action;
             keyPressedMax = 100;
             keyPressedCount = keyPressedMax;
         }, { passive: false });
         img.addEventListener("touchend", e => {
             e.preventDefault();
-            keyPressed = undefined;
+            if (!gamepadKey) keyPressed = undefined;
         }, { passive: false });
         img.addEventListener("touchcancel", e => {
             e.preventDefault();
-            keyPressed = undefined;
+            if (!gamepadKey) keyPressed = undefined;
         }, { passive: false });
     };
 
@@ -905,12 +1003,14 @@ export const tetris = (() => {
             helpDiv.close();
             helpDiv.remove();
             helpDiv = undefined;
+            gamepadSetup = undefined;
             isHelpPage = false;
             isPaused = pausedBeforeHelp;
         } else if (show && !helpDiv) {
             pausedBeforeHelp = isPaused;
             isHelpPage = true;
             isPaused = true;
+            suspendGamepad();
             keyPressed = undefined;
             helpDiv = controls.create(document.body, "dialog", "col-11 col-md-8 col-lg-6 border-0 rounded p-3 bg-body text-body");
             helpDiv.setAttribute("aria-label", _T("BUTTON_HELP"));
@@ -934,6 +1034,8 @@ export const tetris = (() => {
             closeButton.title = closeLabel;
             const helpContent = controls.createDiv(contentDiv, "text-break");
             helpContent.innerHTML = getHelpText(utils.get_locale());
+            const setup = controls.create(contentDiv, "section");
+            gamepadSetup = new GamepadSetup(setup, utils.get_locale(), saveGamepadMapping, id => gamepadMappings.has(id));
             controls.create(contentDiv, "p", "small text-body-secondary mt-3 mb-2",
                 `${_T("TEXT_COPYRIGHT_YEAR")} ${_T("COPYRIGHT")}`);
             controls.createButton(contentDiv, _T("BUTTON_CONTINUE_PLAY"), () => onUpdateHelp(false));
@@ -954,6 +1056,7 @@ export const tetris = (() => {
         e.preventDefault();
         const touches = e.changedTouches;
         if (touches.length === 1 && state != StateEnums.GAMEOVER && block) {
+            gamepadKey = undefined;
             const activeBlock = block;
             const touch = touches[0];
             const rect = canvas.getBoundingClientRect();
@@ -995,6 +1098,8 @@ export const tetris = (() => {
 
     const onCanvasTouchEnd = (e: TouchEvent) => {
         e.preventDefault();
+        if (gamepadKey && blockTouchY === undefined) return;
+        gamepadKey = undefined;
         keyPressed = undefined;
         const touches = e.changedTouches;
         if (blockTouchY !== undefined && blockTouchY > 0 && touches.length === 1 && state != StateEnums.GAMEOVER) {
@@ -1059,6 +1164,8 @@ export const tetris = (() => {
     };
 
     const render = (startState: number) => {
+        if (startState !== StateEnums.GAMEOVER) hasStarted = true;
+        gamepadKey = undefined;
         playground = new Playground(10, 20);
 
         colorMap = {};
@@ -1184,6 +1291,7 @@ export const tetris = (() => {
         document.addEventListener("keydown", e => {
             if (isHelpPage) return;
             if (state != StateEnums.GAMEOVER) {
+                gamepadKey = undefined;
                 if (e.key.startsWith("Arrow")) {
                     e.preventDefault();
                 }
@@ -1207,13 +1315,29 @@ export const tetris = (() => {
                 if (e.key == "l") {
                     increaseLevel();
                 }
-                keyPressed = undefined;
+                if (!gamepadKey) keyPressed = undefined;
             }
-            if (e.key == "p") isPaused = !isPaused;
+            if (e.key == "p") {
+                isPaused = !isPaused;
+                suspendGamepad();
+            }
         });
     };
 
     const init = () => {
+        try {
+            const stored = localStorage.getItem(gamepadStorageKey);
+            if (stored !== null) gamepadMappings = parseGamepadMappings(stored);
+        } catch (error) {
+            console.warn("Unable to load gamepad mappings", error);
+        }
+        gamepadControls = new GamepadControls(onGamepadChange, gamepadMappings);
+        window.addEventListener("blur", suspendGamepad);
+        document.addEventListener("visibilitychange", () => {
+            lastActionTime = undefined;
+            lastActionElapsed = 0;
+            if (document.hidden) suspendGamepad();
+        });
         if (utils.is_mobile()) {
             pixelPerField = 18;
             borderWidth = 2;
