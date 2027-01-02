@@ -216,3 +216,30 @@ dialog {
         max-width: calc(100vw - 240px);
     }
 }
+
+@media (min-width: 651px) {
+    .wrap-body {
+        width: 720px;
+        max-width: 100%;
+        margin: 0 auto;
+        --layout-offset: calc(50% - 360px);
+    }
+
+    .playground {
+        left: calc(100px + var(--layout-offset));
+    }
+
+    .help-button {
+        left: calc(364px + var(--layout-offset));
+    }
+
+    .highscores,
+    .addhighscore,
+    .info {
+        left: calc(420px + var(--layout-offset));
+    }
+
+    .gameover {
+        left: calc(160px + var(--layout-offset));
+    }
+}
