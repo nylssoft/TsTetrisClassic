@@ -1009,7 +1009,7 @@ export const tetris = (() => {
             isPaused = true;
             suspendGamepad();
             keyPressed = undefined;
-            helpDiv = controls.create(document.body, "dialog", "col-11 col-md-8 col-lg-6 border-0 rounded p-3 bg-body text-body");
+            helpDiv = controls.create(document.body, "dialog", "help-dialog col-11 col-md-8 col-lg-6 border-0 rounded bg-body text-body");
             helpDiv.setAttribute("aria-label", _T("BUTTON_HELP"));
             helpDiv.addEventListener("cancel", event => {
                 event.preventDefault();
@@ -1022,13 +1022,13 @@ export const tetris = (() => {
                     onUpdateHelp(false);
                 }
             });
-            const contentDiv = controls.createDiv(helpDiv);
-            const header = controls.createDiv(contentDiv, "d-flex align-items-center justify-content-between gap-2 mb-3");
+            const header = controls.createDiv(helpDiv, "help-dialog-header d-flex align-items-center justify-content-between gap-2");
             controls.create(header, "h2", "h5 mb-0", _T("BUTTON_HELP"));
             const closeButton = controls.createButton(header, "", () => onUpdateHelp(false), undefined, "btn-close");
             const closeLabel = utils.get_locale().toLowerCase().startsWith("de") ? "Hilfe schließen" : "Close help";
             closeButton.setAttribute("aria-label", closeLabel);
             closeButton.title = closeLabel;
+            const contentDiv = controls.createDiv(helpDiv, "help-dialog-body");
             const helpContent = controls.createDiv(contentDiv, "text-break");
             helpContent.innerHTML = getHelpText(utils.get_locale());
             const setup = controls.create(contentDiv, "section");
@@ -1036,7 +1036,8 @@ export const tetris = (() => {
             controls.create(contentDiv, "p", "small text-body-secondary mt-3 mb-2",
                 `Copyright 2026-2027 ${_T("COPYRIGHT")}`);
             controls.create(contentDiv, "small", "d-block text-body-secondary", `Tetris Classic v${version}`);
-            controls.createButton(contentDiv, _T("BUTTON_CONTINUE_PLAY"), () => onUpdateHelp(false));
+            const footer = controls.createDiv(helpDiv, "help-dialog-footer");
+            controls.createButton(footer, _T("BUTTON_CONTINUE_PLAY"), () => onUpdateHelp(false), undefined, "btn btn-primary");
             helpDiv.showModal();
             closeButton.focus();
         }
