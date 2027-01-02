@@ -31,8 +31,8 @@ dialog {
 
 .help-button {
     position: absolute;
-    left: 600px;
-    top: 310px;
+    left: 364px;
+    top: 580px;
     z-index: 1;
     cursor: pointer;
 }
@@ -76,23 +76,23 @@ dialog {
 }
 
 .arrow-left {
-    left: 516px;
-    top: 215px;
+    left: 96px;
+    top: 165px;
 }
 
 .arrow-right {
-    left: 573px;
-    top: 215px;
+    left: 153px;
+    top: 165px;
 }
 
 .arrow-up {
-    left: 545px;
-    top: 170px;
+    left: 125px;
+    top: 120px;
 }
 
 .arrow-down {
-    left: 545px;
-    top: 260px;
+    left: 125px;
+    top: 210px;
 }
 
 .gameover {
@@ -111,15 +111,10 @@ dialog {
     z-index: 1;
 }
 
-.game-version {
-    position: absolute;
-    left: 100px;
-    top: 580px;
-}
-
 @media (max-width: 480px) {
     .wrap-body {
-        min-height: 500px;
+        height: auto;
+        min-height: max(500px, 90vh);
     }
 
     .playground {
@@ -138,36 +133,46 @@ dialog {
     }
 
     .info {
+        position: relative;
         left: 240px;
-        top: 50px;
+        top: 0;
         width: 100px;
-        height: 160px;
+        height: auto;
+        padding-top: 50px;
+        padding-bottom: 20px;
         font-size: 0.917rem;
     }
 
     .help-button {
-        left: 320px;
-        top: 180px;
+        left: 202px;
+        top: 460px;
+    }
+
+    .arrow-div {
+        position: relative;
+        width: 91px;
+        height: 124px;
+        margin-top: 8px;
     }
 
     .arrow-left {
-        left: 250px;
-        top: 265px;
+        left: 0;
+        top: 45px;
     }
 
     .arrow-right {
-        left: 307px;
-        top: 265px;
+        left: 57px;
+        top: 45px;
     }
 
     .arrow-up {
-        left: 278px;
-        top: 220px;
+        left: 28px;
+        top: 0;
     }
 
     .arrow-down {
-        left: 278px;
-        top: 310px;
+        left: 28px;
+        top: 90px;
     }
 
     .gameover {
@@ -176,13 +181,7 @@ dialog {
     }
 
     .newgame {
-        margin-top: 116px;
         margin-left: -10px;
         max-width: calc(100vw - 240px);
-    }
-
-    .game-version {
-        left: 10px;
-        top: 460px;
     }
 }

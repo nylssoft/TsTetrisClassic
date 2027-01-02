@@ -466,7 +466,6 @@ export const tetris = (() => {
     let lastGamepadDirection: "left" | "right" = "left";
     let hasStarted = false;
     let pausedBeforeHelp: boolean;
-    let versionDiv: HTMLDivElement;
 
     // --- state
     const version = APP_VERSION;
@@ -656,14 +655,20 @@ export const tetris = (() => {
     };
 
     const drawBorder = (ctx: CanvasRenderingContext2D) => {
-        for (let y = 0; y <= pixelPerField * (playground.height + 1); y += pixelPerField) {
-            drawRect(ctx, 0, y, ColorEnums.BORDER);
-            drawRect(ctx, pixelPerField * (playground.width + 1), y, ColorEnums.BORDER);
-        }
-        for (let x = 1; x < pixelPerField * (playground.width + 1); x += pixelPerField) {
-            drawRect(ctx, x, 0, ColorEnums.BORDER);
-            drawRect(ctx, x, pixelPerField * (playground.height + 1), ColorEnums.BORDER);
-        }
+        const width = pixelPerField * (playground.width + 2);
+        const height = pixelPerField * (playground.height + 2);
+        ctx.fillStyle = colorMap[ColorEnums.BORDER].center;
+        ctx.fillRect(0, 0, width, pixelPerField);
+        ctx.fillRect(0, height - pixelPerField, width, pixelPerField);
+        ctx.fillRect(0, pixelPerField, pixelPerField, height - 2 * pixelPerField);
+        ctx.fillRect(width - pixelPerField, pixelPerField, pixelPerField, height - 2 * pixelPerField);
+
+        ctx.lineWidth = borderWidth;
+        ctx.strokeStyle = colorMap[ColorEnums.BORDER].top;
+        ctx.strokeRect(borderWidth / 2, borderWidth / 2, width - borderWidth, height - borderWidth);
+        ctx.strokeStyle = colorMap[ColorEnums.BORDER].bottom;
+        const innerEdge = pixelPerField - borderWidth / 2;
+        ctx.strokeRect(innerEdge, innerEdge, width - 2 * innerEdge, height - 2 * innerEdge);
     };
 
     const drawPlayground = (ctx: CanvasRenderingContext2D) => {
@@ -898,7 +903,6 @@ export const tetris = (() => {
             gameOverDiv.textContent = _T("INFO_GAME_OVER");
             gameOverDiv.style.visibility = "visible";
             newGameButton.style.visibility = "visible";
-            versionDiv.style.visibility = "visible";
             state = StateEnums.GAMEOVER;
             utils.fetchHighScores()
                 .then(h => {
@@ -954,13 +958,6 @@ export const tetris = (() => {
             e.preventDefault();
             if (!gamepadKey) keyPressed = undefined;
         }, { passive: false });
-    };
-
-    const renderVersion = (parent: HTMLElement) => {
-        versionDiv = controls.createDiv(parent, "game-version text-body-secondary");
-        versionDiv.id = "version-id";
-        controls.create(versionDiv, "small", undefined, `Tetris Classic v${version}`);
-        versionDiv.style.visibility = state === StateEnums.GAMEOVER ? "visible" : "hidden";
     };
 
     const renderHighScoreEntries = () => {
@@ -1037,7 +1034,8 @@ export const tetris = (() => {
             const setup = controls.create(contentDiv, "section");
             gamepadSetup = new GamepadSetup(setup, utils.get_locale(), saveGamepadMapping, id => gamepadMappings.has(id));
             controls.create(contentDiv, "p", "small text-body-secondary mt-3 mb-2",
-                `${_T("TEXT_COPYRIGHT_YEAR")} ${_T("COPYRIGHT")}`);
+                `Copyright 2026-2027 ${_T("COPYRIGHT")}`);
+            controls.create(contentDiv, "small", "d-block text-body-secondary", `Tetris Classic v${version}`);
             controls.createButton(contentDiv, _T("BUTTON_CONTINUE_PLAY"), () => onUpdateHelp(false));
             helpDiv.showModal();
             closeButton.focus();
@@ -1136,14 +1134,18 @@ export const tetris = (() => {
         gameOverDiv = controls.createDiv(parent, "gameover bg-dark text-body border border-secondary rounded p-2");
         gameOverDiv.style.visibility = "hidden";
 
-        controls.createDiv(parent, "arrow-div");
-        let arrowDivLeft = controls.createDiv(parent, "arrow-left border border-success rounded");
+        canvasNextBlock = controls.create(info, "canvas", "nextblock");
+        canvasNextBlock.width = pixelPerField * 6;
+        canvasNextBlock.height = pixelPerField * 6;
+
+        const arrowDiv = controls.createDiv(info, "arrow-div");
+        let arrowDivLeft = controls.createDiv(arrowDiv, "arrow-left border border-success rounded");
         createImage(arrowDivLeft, arrowLeft, 32, "ArrowLeft", _T("BUTTON_LEFT"));
-        let arrowDivRight = controls.createDiv(parent, "arrow-right border border-success rounded");
+        let arrowDivRight = controls.createDiv(arrowDiv, "arrow-right border border-success rounded");
         createImage(arrowDivRight, arrowRight, 32, "ArrowRight", _T("BUTTON_RIGHT"));
-        let arrowDivUp = controls.createDiv(parent, "arrow-up border border-success rounded");
+        let arrowDivUp = controls.createDiv(arrowDiv, "arrow-up border border-success rounded");
         createImage(arrowDivUp, arrowUp, 32, "ArrowUp", _T("BUTTON_ROTATE"));
-        let arrowDivDown = controls.createDiv(parent, "arrow-down border border-success rounded");
+        let arrowDivDown = controls.createDiv(arrowDiv, "arrow-down border border-success rounded");
         createImage(arrowDivDown, arrowDown, 32, "ArrowDown", _T("BUTTON_DROP"));
 
         canvas = controls.create(parent, "canvas", "playground");
@@ -1154,10 +1156,6 @@ export const tetris = (() => {
         canvas.addEventListener("touchend", onCanvasTouchEnd, { passive: false });
         canvas.addEventListener("touchcancel", onCanvasTouchEnd, { passive: false });
         canvas.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
-
-        canvasNextBlock = controls.create(info, "canvas", "nextblock");
-        canvasNextBlock.width = pixelPerField * 6;
-        canvasNextBlock.height = pixelPerField * 6;
 
         newGameButton = controls.createButton(info, _T("BUTTON_NEW_GAME"), () => { render(StateEnums.NEWBLOCK); }, "newgame", "newgame btn btn-primary");
         newGameButton.style.visibility = "hidden";
@@ -1238,7 +1236,6 @@ export const tetris = (() => {
         wrapBody.id = "wrap-body-id";
         const all = controls.createDiv(wrapBody);
         renderTetris(all);
-        renderVersion(all);
 
         if (startState === StateEnums.GAMEOVER) {
             showStartScreen();
