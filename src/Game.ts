@@ -1025,7 +1025,8 @@ export const tetris = (() => {
             const header = controls.createDiv(helpDiv, "help-dialog-header d-flex align-items-center justify-content-between gap-2");
             controls.create(header, "h2", "h5 mb-0", _T("BUTTON_HELP"));
             const closeButton = controls.createButton(header, "", () => onUpdateHelp(false), undefined, "btn-close");
-            const closeLabel = utils.get_locale().toLowerCase().startsWith("de") ? "Hilfe schließen" : "Close help";
+            const isGerman = utils.get_locale().toLowerCase().startsWith("de");
+            const closeLabel = isGerman ? "Hilfe schließen" : "Close help";
             closeButton.setAttribute("aria-label", closeLabel);
             closeButton.title = closeLabel;
             const contentDiv = controls.createDiv(helpDiv, "help-dialog-body");
@@ -1037,7 +1038,7 @@ export const tetris = (() => {
                 `Copyright 2026-2027 ${_T("COPYRIGHT")}`);
             controls.create(contentDiv, "small", "d-block text-body-secondary", `Tetris Classic v${version}`);
             const footer = controls.createDiv(helpDiv, "help-dialog-footer");
-            controls.createButton(footer, _T("BUTTON_CONTINUE_PLAY"), () => onUpdateHelp(false), undefined, "btn btn-primary");
+            controls.createButton(footer, isGerman ? "Schließen" : "Close", () => onUpdateHelp(false), undefined, "btn btn-secondary");
             helpDiv.showModal();
             closeButton.focus();
         }
